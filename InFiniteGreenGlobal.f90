@@ -78,14 +78,14 @@ module INFINITE_DEPTH_GREEN_MODULE
     !------------------------------DIMENSION VALUE-------------------------------------------!
     !-----------------------------------------------HORIZONTAL DISTANCE(2D)--------------------------!
     !-----------------------------------------------VERTICAL DISTANCE(1D)--------------------------!
-    !------------------------------------RADIU DISTANCE(3D)-----------------------------------!
-    subroutine UPDATE_INFORMAITON_INFINITE_TYPE2(THIS,   HORIZONTAL_R, VERTICAL_DISTANCE,   RADIUS_DISTANCE_IMAGE )
+    !------------------------------------R^2 + V^2 (3D)-----------------------------------!
+    subroutine UPDATE_INFORMAITON_INFINITE_TYPE2(THIS,   HORIZONTAL_R, VERTICAL_DISTANCE,   IMAGE_DISTANCE_IMAGE )
     class( INFINITE_GREEN_GLOBAL), intent( inout) ::  THIS
     
    ! real(8), dimension(:), intent(in)   ::    WAVE_NUMBER
     real(8),   intent(in)   ::    HORIZONTAL_R   !--------------------R-------------!
     real(8),   intent(in)   ::    VERTICAL_DISTANCE   !---------------Z+ZITA------------!
-     real(8),   intent(in)   ::     RADIUS_DISTANCE_IMAGE
+     real(8),   intent(in)   ::     IMAGE_DISTANCE_IMAGE
    !----------------------LOCAL VARIABLES-------------------!
     
     integer  ::   METHOD_OPTION
@@ -103,11 +103,11 @@ module INFINITE_DEPTH_GREEN_MODULE
     
 
   !-----------------------THIS PARAMTER---------------------------------
-    THIS%PARAMETER_ROU = RADIUS_DISTANCE_IMAGE/(1.0D0 + RADIUS_DISTANCE_IMAGE )
+    THIS%PARAMETER_ROU = IMAGE_DISTANCE_IMAGE/(1.0D0 + IMAGE_DISTANCE_IMAGE )
     
-    RADIUS_DISTANCE_IMAGE_COPY =   RADIUS_DISTANCE_IMAGE 
+    RADIUS_DISTANCE_IMAGE_COPY =   IMAGE_DISTANCE_IMAGE 
     
-     if( DABS( RADIUS_DISTANCE_IMAGE  ) <= PROGRAM_CONSTANT%GLOBAL_TOLERANCE  )then
+     if( DABS( IMAGE_DISTANCE_IMAGE  ) <= PROGRAM_CONSTANT%GLOBAL_TOLERANCE  )then
          
          RADIUS_DISTANCE_IMAGE_COPY = PROGRAM_CONSTANT%GLOBAL_TOLERANCE
          
@@ -274,7 +274,7 @@ module INFINITE_DEPTH_GREEN_MODULE
      !-----------------------------------NON-DIMENISON-------------------------------!
      !-----------------------------------NON-DIMENISON-------------------------------!
   
-  
+  !------------------------NON-DIMENSIONLIZED BY THE T
     call THIS%UPDATE_INFORMAITON_INFINITE_TYPE2(   THIS%HORIZONTAL_DISTANCE_R, THIS%VERTICAL_DISTANCE_V, THIS%DISTANCE_IMAGE_POINT )  !-------------------------CALCULATE NONDIMENSION VARIABLES-----------------!
     
     
@@ -433,9 +433,10 @@ module INFINITE_DEPTH_GREEN_MODULE
 !    
 !     end subroutine CALCULATE_GF_INFINITE
      
-     subroutine CALCULATE_GF_INFINITE( THIS, GREEN_1ST, GREEN_2ND )     !-------------------------DIMENSION VALUE----------------------!
+     subroutine CALCULATE_GF_INFINITE( THIS, SINGULARITY_FLAG, GREEN_1ST, GREEN_2ND )     !-------------------------DIMENSION VALUE----------------------!
     implicit none
     class( INFINITE_GREEN_GLOBAL), intent( inout) ::  THIS
+    integer, intent( in ) ::  SINGULARITY_FLAG
     COMPLEX*16, dimension(:), intent(OUT)  ::   GREEN_1ST
     COMPLEX*16, dimension(:), intent(OUT), optional ::     GREEN_2ND
      
@@ -512,7 +513,7 @@ module INFINITE_DEPTH_GREEN_MODULE
 
         GFREESURFACE_WAVE_YY =  THIS%Y_DIRECTION*THIS%Y_DIRECTION*GREEN_RESULT_2ND(1) + THIS%X_DIRECTION*THIS%X_DIRECTION*ONEOVERH_TEMP*GREEN_RESULT_1ST( 2 )
         GFREESURFACE_WAVE_YZ =  THIS%Y_DIRECTION*GREEN_RESULT_2ND( 2)
-        
+ 
         GFREESURFACE_WAVE_ZZ = GREEN_RESULT_2ND( 3 )
        
         
@@ -531,7 +532,7 @@ module INFINITE_DEPTH_GREEN_MODULE
    
         
         GFREESURFACE_WAVE_VV = 2.0D0*THIS%VERTICAL_DISTANCE_V*ONEVOERD_CUBE_TEMP - &
-                               2.0D0*ONEVOERD_TEMP + GFREESURFACE_WAVE_H 
+                               2.0D0*ONEVOERD_TEMP + GREEN_RESULT_1ST(1) 
         
         
         GFREESURFACE_WAVE_XX  =  CMPLX( 0.0D0, 0.0D0 )
@@ -642,13 +643,14 @@ module INFINITE_DEPTH_GREEN_MODULE
         
         GREEN_RESULT_2ND(:) = CMPLX( 0.0D0, 0.0D0 )
    
-
-        
-        
+ 
+    GFREESURFACE_WAVE_VV = 2.0D0*YBAR*ONEVOERD_CUBE_TEMP -   2.0D0*ONEVOERD_TEMP + GFREESURFACE_WAVE   
+  
+    
     if(XBAR<= PROGRAM_CONSTANT%DISTANCE_TOLERENCE )then
-        
-     GREEN_RESULT_2ND(1 ) = 0.0D0
-     GREEN_RESULT_2ND(2 ) = 0.0D0
+ 
+     GREEN_RESULT_2ND(1 ) = CMPLX( 0.0D0, 0.0D0 )
+     GREEN_RESULT_2ND(2 ) = CMPLX( 0.0D0, 0.0D0 )
      GREEN_RESULT_2ND(3 ) = GFREESURFACE_WAVE_VV      
         
     else
@@ -663,8 +665,7 @@ module INFINITE_DEPTH_GREEN_MODULE
         
         GFREESURFACE_WAVE_HV = 2.0D0*XBAR*ONEVOERD_CUBE_TEMP + GFREESURFACE_WAVE_H
         
-        GFREESURFACE_WAVE_VV = 2.0D0*YBAR*ONEVOERD_CUBE_TEMP - &
-                               2.0D0*ONEVOERD_TEMP + GFREESURFACE_WAVE      
+    
         
     end if
     
@@ -682,15 +683,16 @@ module INFINITE_DEPTH_GREEN_MODULE
      
  
     
-     subroutine CALCULATE_GF_INFINITE_SOURCESOURCE( THIS, GREEN_1ST, GREEN_2ND )
+     subroutine CALCULATE_GF_INFINITE_SOURCESOURCE( THIS,SINGULARITY_FLAG, GREEN_1ST, GREEN_2ND )
     implicit none
     class( INFINITE_GREEN_GLOBAL), intent( inout) ::  THIS
+    integer, intent( in )::  SINGULARITY_FLAG
     COMPLEX*16, dimension(:), intent(OUT)  ::   GREEN_1ST
     COMPLEX*16, dimension(:), intent(OUT), optional ::     GREEN_2ND
      
    
    
-     call THIS%CALCULATE_GF( GREEN_1ST, GREEN_2ND )   !------------FIELD AND FILED--------!
+     call THIS%CALCULATE_GF( SINGULARITY_FLAG, GREEN_1ST, GREEN_2ND )   !------------FIELD AND FILED--------!
    
    GREEN_1ST(2) = - GREEN_1ST(2)
    GREEN_1ST(3) = - GREEN_1ST(3)
@@ -700,15 +702,16 @@ module INFINITE_DEPTH_GREEN_MODULE
      end subroutine CALCULATE_GF_INFINITE_SOURCESOURCE   
      
      
-   subroutine CALCULATE_GF_INFINITE_FIELDSOURCE( THIS, GREEN_1ST, GREEN_2ND )
+   subroutine CALCULATE_GF_INFINITE_FIELDSOURCE( THIS, SINGULARITY_FLAG, GREEN_1ST, GREEN_2ND )
     implicit none
     class( INFINITE_GREEN_GLOBAL), intent( inout) ::  THIS
+    integer, intent( in ) ::  SINGULARITY_FLAG
     COMPLEX*16, dimension(:), intent(OUT)  ::   GREEN_1ST
     COMPLEX*16, dimension(:), intent(OUT), optional ::     GREEN_2ND
      
    
    
-     call THIS%CALCULATE_GF( GREEN_1ST, GREEN_2ND )   !------------FIELD AND FILED--------!
+     call THIS%CALCULATE_GF( SINGULARITY_FLAG, GREEN_1ST, GREEN_2ND )   !------------FIELD AND FILED--------!
    
         if( PRESENT( GREEN_2ND ) )then
             
@@ -832,11 +835,12 @@ module INFINITE_DEPTH_GREEN_MODULE
       
       
  
-      subroutine CALCULATE_GF_HORIZONTALINFINITENONDIMENSION( THIS,  GREEN_1ST_HRV, GREEN_2ND_HRV  ) 
+      subroutine CALCULATE_GF_HORIZONTALINFINITENONDIMENSION( THIS, SINGULARITY_FLAG, GREEN_1ST_HRV, GREEN_2ND_HRV  ) 
       implicit none
       
       class( INFINITE_GREEN_GLOBAL ), intent(inout) ::THIS
  !    REAL(8), INTENT( IN )  ::  XBAR,  YBAR, DBAR
+      integer, intent(in )::  SINGULARITY_FLAG
      COMPLEX*16, dimension(:), intent(out) :: GREEN_1ST_HRV
      COMPLEX*16, dimension(:), intent(out),OPTIONAL :: GREEN_2ND_HRV
          

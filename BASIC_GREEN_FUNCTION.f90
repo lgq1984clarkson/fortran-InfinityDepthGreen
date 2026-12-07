@@ -78,11 +78,13 @@ module BASIC_GREENFUNCTION_MODULE
     end subroutine UPDATE_FILED_SOURCE_INFORMATION
     
     
-    subroutine CALCULATE_GF( THIS, GREEN_1ST, GREEN_2ND )
+    subroutine CALCULATE_GF( THIS, SINGULARITY_FLAG, GREEN_1ST, GREEN_2ND  )
     implicit none
     class( BASIC_GREEN_FREESURFACE), intent( inout) ::  THIS
-    COMPLEX*16, dimension(:), intent(OUT)  ::   GREEN_1ST
-    COMPLEX*16, dimension(:), intent(OUT), optional ::     GREEN_2ND
+    INTEGER,                  intent( in )   :: SINGULARITY_FLAG
+    COMPLEX*16, dimension(:), intent( OUT)   ::   GREEN_1ST
+    COMPLEX*16, dimension(:), intent( OUT), optional ::     GREEN_2ND
+   
     
     GREEN_1ST(:) = CMPLX(0.0D0, 0.0D0)
     
@@ -93,9 +95,10 @@ module BASIC_GREENFUNCTION_MODULE
     
     end subroutine CALCULATE_GF
     
-   subroutine CALCULATE_GF_FIELDSOURCE( THIS, GREEN_1ST, GREEN_2ND )
+   subroutine CALCULATE_GF_FIELDSOURCE( THIS,SINGULARITY_FLAG, GREEN_1ST, GREEN_2ND )
     implicit none
     class( BASIC_GREEN_FREESURFACE), intent( inout) ::  THIS
+    INTEGER,                  intent( in )   :: SINGULARITY_FLAG
     COMPLEX*16, dimension(:), intent(OUT)  ::   GREEN_1ST
     COMPLEX*16, dimension(:), intent(OUT), optional ::     GREEN_2ND
     
@@ -109,9 +112,10 @@ module BASIC_GREENFUNCTION_MODULE
    end subroutine CALCULATE_GF_FIELDSOURCE
    
    
-    subroutine CALCULATE_GF_SOURCE( THIS, GREEN_1ST, GREEN_2ND )
+    subroutine CALCULATE_GF_SOURCE( THIS, SINGULARITY_FLAG, GREEN_1ST, GREEN_2ND )
     implicit none
     class( BASIC_GREEN_FREESURFACE), intent( inout) ::  THIS
+     INTEGER,                  intent( in )   :: SINGULARITY_FLAG
     COMPLEX*16, dimension(:), intent(OUT)  ::   GREEN_1ST
     COMPLEX*16, dimension(:), intent(OUT), optional ::     GREEN_2ND
     
@@ -128,9 +132,11 @@ module BASIC_GREENFUNCTION_MODULE
     
     
     
-    subroutine CALCULATE_GF_HORIZONTAL(   THIS, GREEN_1ST_HRV , GREEN_2ND_HRV  )     
+    subroutine CALCULATE_GF_HORIZONTAL(   THIS,SINGULARITY_FLAG,  GREEN_1ST_HRV , GREEN_2ND_HRV  )     
    implicit none
     class( BASIC_GREEN_FREESURFACE), intent( inout) ::  THIS
+    integer, intent(in )       ::  SINGULARITY_FLAG
+    
     COMPLEX*16, dimension(:), intent(OUT)  ::   GREEN_1ST_HRV 
     COMPLEX*16, dimension(:), intent(OUT), optional ::     GREEN_2ND_HRV 
  
